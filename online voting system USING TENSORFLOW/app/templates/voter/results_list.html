@@ -1,0 +1,28 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Results{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.dashboard') }}">Dashboard</a> / Results</nav>
+<div class="voter-page-head">
+  <h1>Election results</h1>
+  <p class="voter-lead">Only elections that your administrator has published appear here. Totals and percentages are based on verified ballots cast.</p>
+</div>
+
+{% if elections %}
+  {% for e in elections %}
+  <div class="voter-election-card">
+    <div>
+      <h4>{{ e.title }}</h4>
+      <p class="voter-ec-meta">Ended {{ e.end_at.strftime('%d %b %Y') }} · Results published for voters</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('voter.results_detail', eid=e.id) }}">View breakdown</a>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="voter-panel">
+  <div class="voter-empty">
+    <strong>No published results</strong>
+    When an election ends and the administrator publishes outcomes, they will appear on this page.
+  </div>
+</div>
+{% endif %}
+{% endblock %}

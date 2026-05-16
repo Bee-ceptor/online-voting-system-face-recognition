@@ -1,0 +1,46 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Candidates — {{ election.title }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ url_for('admin.elections') }}">Elections</a> /
+  <a href="{{ url_for('admin.election_detail', eid=election.id) }}">{{ election.title }}</a> / Candidates
+</nav>
+<div class="admin-header-row">
+  <div>
+    <h1 class="admin-page-title">Candidates</h1>
+    <p class="admin-page-lead">Full CRUD: add, edit photo and text, delete if no votes reference the candidate. Deletion is blocked once ballots exist for that choice.</p>
+  </div>
+  <a class="admin-btn admin-btn-primary" href="{{ url_for('admin.candidate_new', eid=election.id) }}">+ Add candidate</a>
+</div>
+
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr><th>Photo</th><th>Name</th><th>Symbol</th><th>Party / Dept</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for c in election.candidates %}
+      <tr>
+        <td>
+          {% if c.photo_path %}
+          <img src="{{ url_for('static', filename=c.photo_path) }}" alt="" style="height:40px;vertical-align:middle;">
+          {% else %}—{% endif %}
+        </td>
+        <td>{{ c.name }}</td>
+        <td>{{ c.symbol or '—' }}</td>
+        <td>{{ c.party_or_department or '—' }}</td>
+        <td>
+          <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.candidate_edit', cid=c.id) }}">Edit</a>
+          <form action="{{ url_for('admin.candidate_delete', cid=c.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Delete candidate?');">
+            <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No candidates yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p><a class="admin-btn admin-btn-secondary" href="{{ url_for('admin.election_detail', eid=election.id) }}">← Back to election hub</a></p>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in — SecureVote{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <p style="margin:0 0 0.35rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-muted);font-weight:700;">SecureVote portal</p>
+    <h1>Sign in</h1>
+    <p class="sub">Enter the email address or username associated with your account, then your password. Voters use the same form as election administrators; the system routes you to the correct dashboard after authentication.</p>
+    <form method="post">
+      <div class="form-group">
+        <label for="identifier">Email or username</label>
+        <input class="form-control" id="identifier" name="identifier" required autocomplete="username" placeholder="you@example.com or username">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign in</button>
+    </form>
+    <p style="margin-top:1.25rem;font-size:0.9rem;color:var(--color-muted);line-height:1.6;">
+      New voter? <a href="{{ url_for('auth.signup') }}">Register for an account</a><br>
+      <a href="{{ url_for('main.index') }}">← Back to public home</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

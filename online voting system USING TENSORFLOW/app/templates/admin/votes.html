@@ -1,0 +1,23 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Cast votes{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Vote ledger</h1>
+<p class="admin-page-lead">Immutable audit of cast ballots (read). For invalid attempts see <a href="{{ url_for('admin.invalid_votes') }}">Invalid vote attempts</a>.</p>
+<div class="admin-table-wrap">
+  <table>
+    <thead><tr><th>Time</th><th>Voter user</th><th>Election</th><th>Candidate</th><th>Face OK</th><th>Score</th></tr></thead>
+    <tbody>
+      {% for v in votes %}
+      <tr>
+        <td>{{ v.cast_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ v.voter_user_id }}</td>
+        <td>{{ v.election_id }}</td>
+        <td>{% if v.candidate %}{{ v.candidate.name }}{% else %}{{ v.candidate_id }}{% endif %}</td>
+        <td>{{ 'Yes' if v.face_verified else 'No' }}</td>
+        <td>{{ '%.4f'|format(v.verification_score) if v.verification_score is not none else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

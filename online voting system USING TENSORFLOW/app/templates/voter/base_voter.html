@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{% block voter_title %}Voter{% endblock %} — SecureVote{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/voter.css') }}">
+{% endblock %}
+{% block body %}
+<div class="voter-portal">
+  <header class="voter-header">
+    <div class="voter-header-inner">
+      <div class="voter-brand-block">
+        <a href="{{ url_for('voter.dashboard') }}" class="voter-brand">SecureVote</a>
+        <span class="voter-portal-tag">Voter portal</span>
+      </div>
+      <nav class="voter-nav-links" aria-label="Primary">
+        <a href="{{ url_for('voter.dashboard') }}" class="{{ 'is-active' if request.endpoint == 'voter.dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('voter.elections') }}" class="{{ 'is-active' if request.endpoint in ['voter.elections', 'voter.election_detail', 'voter.vote'] else '' }}">Elections</a>
+        <a href="{{ url_for('voter.results_list') }}" class="{{ 'is-active' if request.endpoint in ['voter.results_list', 'voter.results_detail'] else '' }}">Results</a>
+        <a href="{{ url_for('voter.face_enroll') }}" class="{{ 'is-active' if request.endpoint == 'voter.face_enroll' else '' }}">Face enrollment</a>
+        <a href="{{ url_for('voter.profile') }}" class="{{ 'is-active' if request.endpoint == 'voter.profile' else '' }}">Profile</a>
+      </nav>
+      <div class="voter-header-right">
+        <span class="voter-user-chip">Signed in as <strong>{% if current_user.profile %}{{ current_user.profile.full_name }}{% else %}{{ current_user.username }}{% endif %}</strong></span>
+        <a href="{{ url_for('auth.logout') }}" class="voter-signout">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="voter-main">
+    {% block voter_content %}{% endblock %}
+  </main>
+
+  <footer class="voter-footer">
+    <div class="voter-footer-inner">
+      <div>
+        <strong style="color:var(--color-primary);">SecureVote</strong> — secure digital voting with identity verification.
+      </div>
+      <div class="voter-footer-links">
+        <a href="{{ url_for('main.index') }}">Public home</a>
+        <a href="{{ url_for('voter.dashboard') }}">Dashboard</a>
+        <span>Need help? Contact your election administrator.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

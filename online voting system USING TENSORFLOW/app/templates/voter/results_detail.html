@@ -1,0 +1,36 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Results — {{ election.title }}{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.results_list') }}">Results</a> / {{ election.title }}</nav>
+<div class="voter-page-head">
+  <h1>{{ election.title }}</h1>
+  <p class="voter-lead">Vote counts and share of the ballot. {{ election.description or '' }}</p>
+</div>
+
+{% if winner %}
+<div class="voter-welcome-banner" style="margin-bottom:1.5rem;">
+  <h2 style="font-size:1.1rem;">Leading candidate</h2>
+  <p style="margin:0;"><strong>{{ winner[0].name }}</strong> — {{ winner[1] }} vote(s) at the time of this view.</p>
+</div>
+{% endif %}
+
+<div class="voter-panel">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Vote distribution</h3>
+      <p class="voter-panel-desc">Total valid votes recorded: {{ total }}.</p>
+    </div>
+  </div>
+  {% for c, cnt in counts %}
+  <div class="voter-result-bar-wrap">
+    <div class="voter-rb-label">
+      <span>{{ c.name }}</span>
+      <span>{{ cnt }} · {{ '%.1f'|format(100.0 * cnt / total) }}%</span>
+    </div>
+    <div class="voter-result-bar"><span style="width: {{ '%.1f'|format(100.0 * cnt / total) }}%;"></span></div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="voter-lead" style="font-size:0.88rem;">Figures are for transparency; official certification may follow your organization’s rules.</p>
+{% endblock %}

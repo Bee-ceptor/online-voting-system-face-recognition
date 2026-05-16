@@ -1,0 +1,107 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{{ election.title }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb"><a href="{{ url_for('admin.elections') }}">Elections</a> / {{ election.title }}</nav>
+<div class="admin-header-row">
+  <div>
+    <h1 class="admin-page-title">{{ election.title }}</h1>
+    <p class="admin-page-lead">Central hub for this election: schedule, ballot, candidates, results visibility, and destructive actions (delete only when no votes are stored).</p>
+  </div>
+  <div class="admin-quick-links">
+    <a class="admin-btn admin-btn-secondary admin-btn-sm" href="{{ url_for('admin.elections') }}">All elections</a>
+    <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.election_edit', eid=election.id) }}">Edit metadata</a>
+  </div>
+</div>
+
+<div class="admin-kpi-grid">
+  <div class="admin-kpi">
+    <div class="v">{{ cand_count }}</div>
+    <div class="l">Candidates</div>
+    <div class="s">Registered on ballot</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ vote_count }}</div>
+    <div class="l">Votes cast</div>
+    <div class="s">Stored ballots</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{% if election.ballot_published %}Yes{% else %}No{% endif %}</div>
+    <div class="l">Ballot published</div>
+    <div class="s">Voters see options</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{% if election.results_published and not election.results_hidden %}Live{% elif election.results_hidden %}Hidden{% else %}Off{% endif %}</div>
+    <div class="l">Results to voters</div>
+    <div class="s">Publication state</div>
+  </div>
+</div>
+
+<div class="admin-hub-grid">
+  <div>
+    <div class="admin-panel">
+      <h3>Schedule &amp; state</h3>
+      <dl class="admin-dl">
+        <dt>Description</dt>
+        <dd>{{ election.description or '—' }}</dd>
+        <dt>Start</dt>
+        <dd>{{ election.start_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>End</dt>
+        <dd>{{ election.end_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+        <dt>Status</dt>
+        <dd>
+          {% if election.is_closed %}<span class="admin-pill admin-pill-muted">Closed</span>
+          {% elif election.start_at > now %}<span class="admin-pill admin-pill-warn">Upcoming</span>
+          {% elif election.start_at <= now <= election.end_at and election.is_active %}<span class="admin-pill admin-pill-success">Active window</span>
+          {% else %}<span class="admin-pill admin-pill-muted">Ended</span>{% endif %}
+          {% if not election.is_active %}<span class="admin-pill admin-pill-warn">Inactive flag</span>{% endif %}
+        </dd>
+        <dt>Single choice</dt>
+        <dd>{{ 'Yes' if election.single_candidate_choice else 'No' }}</dd>
+      </dl>
+    </div>
+
+    <div class="admin-panel">
+      <h3>Vote totals by candidate</h3>
+      {% if counts %}
+      <div class="admin-table-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Votes</th><th>Share</th></tr></thead>
+          <tbody>
+            {% for c, cnt in counts %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td>{{ cnt }}</td>
+              <td>{% if total_v %}{{ '%.1f'|format(100.0 * cnt / total_v) }}%{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="admin-page-lead" style="margin:0;">No candidates yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="admin-panel">
+      <h3>CRUD &amp; actions</h3>
+      <div style="display:flex;flex-direction:column;gap:0.5rem;">
+        <a class="admin-btn admin-btn-primary" href="{{ url_for('admin.candidates', eid=election.id) }}">Candidates (list / add / edit / delete)</a>
+        <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.ballot_config', eid=election.id) }}">Ballot configuration</a>
+        <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.results', eid=election.id) }}">Results &amp; visibility</a>
+        <a class="admin-btn admin-btn-secondary" href="{{ url_for('admin.report_election', eid=election.id) }}">Download CSV (results)</a>
+      </div>
+      <p class="admin-crud-hint" style="margin-top:1rem;">Delete election only if vote count is zero. Close election to stop voting while keeping records.</p>
+      <div class="admin-actions" style="margin-top:0.75rem;">
+        <form action="{{ url_for('admin.election_close', eid=election.id) }}" method="post" onsubmit="return confirm('Close this election?');">
+          <button type="submit" class="admin-btn admin-btn-secondary admin-btn-sm">Close election</button>
+        </form>
+        <form action="{{ url_for('admin.election_delete', eid=election.id) }}" method="post" onsubmit="return confirm('Delete permanently? Only allowed with zero votes.');" style="margin-left:0.5rem;">
+          <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm" {% if vote_count > 0 %}disabled title="Has votes"{% endif %}>Delete election</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

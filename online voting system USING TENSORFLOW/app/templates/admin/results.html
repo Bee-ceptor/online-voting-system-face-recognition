@@ -1,0 +1,33 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Results — {{ election.title }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb"><a href="{{ url_for('admin.elections') }}">Elections</a> / <a href="{{ url_for('admin.election_detail', eid=election.id) }}">{{ election.title }}</a> / Results</nav>
+<h1 class="admin-page-title">Results &amp; visibility</h1>
+<p class="admin-page-lead">Tally is live from stored votes. Control whether voters see results; “hide” overrides publication for the public results page.</p>
+
+<div class="admin-kpi-grid" style="margin-bottom:1.25rem;">
+  {% for c, cnt in counts %}
+  <div class="admin-kpi">
+    <div class="v">{{ cnt }}</div>
+    <div class="l">{{ c.name }}</div>
+    <div class="s">{{ '%.1f'|format(100.0 * cnt / total) }}%</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="admin-panel" style="max-width:480px;">
+  <h3>Voter visibility</h3>
+  <form method="post" action="{{ url_for('admin.results_publish', eid=election.id) }}">
+    <div class="form-group">
+      <label><input type="checkbox" name="results_published" {{ 'checked' if election.results_published else '' }}> Publish results to voter portal</label>
+    </div>
+    <div class="form-group">
+      <label><input type="checkbox" name="results_hidden" {{ 'checked' if election.results_hidden else '' }}> Hide from voters (overrides publish)</label>
+    </div>
+    <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+  </form>
+</div>
+
+<p style="margin-top:1rem;"><a class="admin-btn admin-btn-secondary admin-btn-sm" href="{{ url_for('admin.report_election', eid=election.id) }}">Download CSV</a>
+<a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.election_detail', eid=election.id) }}">Election hub</a></p>
+{% endblock %}

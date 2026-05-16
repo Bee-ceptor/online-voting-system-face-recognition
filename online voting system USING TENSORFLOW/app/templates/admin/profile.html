@@ -1,0 +1,21 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Administrator profile{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Your profile</h1>
+<p class="admin-page-lead">Update contact email for this administrator account. Username is fixed. Use password change for credential rotation.</p>
+
+<div class="admin-panel" style="max-width:440px;">
+  <form method="post">
+    <div class="form-group">
+      <label>Username</label>
+      <input class="form-control" value="{{ current_user.username }}" disabled>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input class="form-control" name="email" type="email" value="{{ current_user.email }}" required>
+    </div>
+    <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+    <a class="admin-btn admin-btn-outline" href="{{ url_for('auth.change_password') }}">Change password</a>
+  </form>
+</div>
+{% endblock %}

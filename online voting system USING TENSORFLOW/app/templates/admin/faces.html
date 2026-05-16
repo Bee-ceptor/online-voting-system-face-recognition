@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Face data{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Face enrollment queue</h1>
+<p class="admin-page-lead">Per-voter gallery: review samples, delete bad images, request re-upload, or mark enrollment complete. Links to full voter record from voter registry.</p>
+
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr><th>Voter</th><th>Voter ID</th><th>Enrollment</th><th>Re-upload</th><th>Manage</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.profile.full_name }}</td>
+        <td>{{ u.profile.voter_id }}</td>
+        <td style="text-transform:capitalize;">{{ u.profile.face_enrollment_status|replace('_',' ') }}</td>
+        <td>{{ 'Yes' if u.profile.face_reupload_requested else '—' }}</td>
+        <td><a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.face_detail', user_id=u.id) }}">Open</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

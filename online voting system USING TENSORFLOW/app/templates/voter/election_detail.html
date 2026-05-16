@@ -1,0 +1,94 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}{{ election.title }}{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.dashboard') }}">Dashboard</a> · <a href="{{ url_for('voter.elections') }}">Elections</a> / {{ election.title }}</nav>
+
+<div class="voter-page-head">
+  <h1>{{ election.title }}</h1>
+  <p class="voter-lead">{{ election.description or 'No additional description provided for this election.' }}</p>
+</div>
+
+{% set voting_open = (election.start_at <= now <= election.end_at) and election.is_active and not election.is_closed and election.ballot_published %}
+
+<div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1.5rem;align-items:center;">
+  {% if election.is_closed %}
+  <span class="voter-pill voter-pill-muted">Closed by administrator</span>
+  {% elif election.start_at > now %}
+  <span class="voter-pill voter-pill-warn">Not yet open</span>
+  {% elif voting_open %}
+  <span class="voter-pill voter-pill-success">Voting open</span>
+  {% else %}
+  <span class="voter-pill voter-pill-muted">Voting closed</span>
+  {% endif %}
+  {% if election.single_candidate_choice %}
+  <span class="voter-pill voter-pill-info">Single choice ballot</span>
+  {% endif %}
+  {% if voted %}
+  <span class="voter-pill voter-pill-success">You already voted</span>
+  {% endif %}
+</div>
+
+<div class="voter-panel">
+  <h3 style="margin:0 0 1rem;font-size:1rem;color:var(--color-primary);">Schedule</h3>
+  <dl class="voter-timeline">
+    <div class="voter-tl-row"><dt>Opens</dt><dd>{{ election.start_at.strftime('%A, %d %B %Y at %H:%M') }} (server time)</dd></div>
+    <div class="voter-tl-row"><dt>Closes</dt><dd>{{ election.end_at.strftime('%A, %d %B %Y at %H:%M') }} (server time)</dd></div>
+    <div class="voter-tl-row"><dt>Ballot</dt><dd>{% if election.ballot_published %}Published — candidate list is visible below.{% else %}Not yet published by administrator.{% endif %}</dd></div>
+  </dl>
+</div>
+
+{% if voted %}
+<div class="alert alert-success" style="margin-bottom:1.25rem;">
+  <strong>Vote recorded.</strong> Thank you for participating. You cannot submit another ballot for this election. Results will appear under Results when published.
+</div>
+{% elif voting_open and not voted %}
+<div class="voter-panel" style="background:linear-gradient(180deg,#f8fafc 0%,#fff 100%);">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Cast your vote</h3>
+      <p class="voter-panel-desc">You will verify your identity with your device camera, then select exactly one candidate (if this is a single-choice ballot).</p>
+    </div>
+    {% if face_ready %}
+    <a class="btn btn-primary" href="{{ url_for('voter.vote', eid=election.id) }}">Continue to ballot</a>
+    {% else %}
+    <a class="btn btn-muted" href="{{ url_for('voter.face_enroll') }}" style="pointer-events:auto;">Complete face enrollment first</a>
+    {% endif %}
+  </div>
+  {% if not face_ready %}
+  <div class="alert alert-warning" style="margin-bottom:0;">Face enrollment is not complete or no samples are on file. <a href="{{ url_for('voter.face_enroll') }}">Upload face images</a> and wait for administrator approval before voting.</div>
+  {% else %}
+  <p style="margin:0;font-size:0.88rem;color:var(--color-muted);">Requires a working webcam. One vote per voter per election.</p>
+  {% endif %}
+</div>
+{% elif not voting_open and not voted %}
+<div class="voter-aside" style="margin-bottom:1.25rem;">
+  <h4>Not available for voting</h4>
+  {% if election.start_at > now %}This election has not started yet.{% elif not election.ballot_published %}The ballot has not been published.{% else %}The voting period has ended or the election is inactive.{% endif %}
+</div>
+{% endif %}
+
+<div class="voter-section-title">Candidates</div>
+{% if candidates %}
+<div class="voter-cand-grid">
+  {% for c in candidates %}
+  <article class="voter-cand-card">
+    <div class="voter-cand-photo">
+      {% if c.photo_path %}
+      <img src="{{ url_for('static', filename=c.photo_path) }}" alt="">
+      {% else %}
+      <span style="color:var(--color-muted);font-size:0.85rem;">No photo</span>
+      {% endif %}
+    </div>
+    <div class="voter-cand-body">
+      <h3>{{ c.name }}</h3>
+      <p>{% if c.symbol %}Symbol: {{ c.symbol }}{% endif %}{% if c.party_or_department %} · {{ c.party_or_department }}{% endif %}</p>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="voter-panel">
+  <div class="voter-empty">No candidates have been added to this election yet.</div>
+</div>
+{% endif %}
+{% endblock %}

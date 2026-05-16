@@ -1,0 +1,56 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Account control{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Account approval &amp; blocking</h1>
+<p class="admin-page-lead">Approve pending self-registrations. Block abusive accounts or unlock after review. Full voter CRUD remains under <a href="{{ url_for('admin.voters') }}">Voters</a>.</p>
+
+<div class="admin-panel">
+  <h3>Pending approval</h3>
+  <div class="admin-table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Name</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for u in pending %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.profile.full_name if u.profile else '—' }}</td>
+          <td>
+            <form action="{{ url_for('admin.account_approve', uid=u.id) }}" method="post" style="display:inline;">
+              <button type="submit" class="admin-btn admin-btn-primary admin-btn-sm">Approve</button>
+            </form>
+            <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.voter_detail', uid=u.id) }}">View</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No pending accounts.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <h3>Blocked accounts</h3>
+  <div class="admin-table-wrap">
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Unlock</th></tr></thead>
+      <tbody>
+        {% for u in blocked %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td>
+            <form action="{{ url_for('admin.account_unlock', uid=u.id) }}" method="post" style="display:inline;">
+              <button type="submit" class="admin-btn admin-btn-secondary admin-btn-sm">Unlock</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">None blocked.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

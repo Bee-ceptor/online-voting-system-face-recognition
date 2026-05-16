@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}SecureVote — Online Voting with Face Verification{% endblock %}
+{% block body %}
+<header class="landing-hero" style="padding-top:0;">
+  <div class="landing-nav">
+    <span class="brand">SecureVote</span>
+    <div class="links">
+      <a href="{{ url_for('auth.login') }}">Sign in</a>
+      <a href="{{ url_for('auth.signup') }}">Register</a>
+    </div>
+  </div>
+  <div class="landing-hero-inner">
+    <h1>Trusted digital elections with identity you can verify</h1>
+    <p class="lead">A business-grade online voting platform that combines role-based administration, one-person-one-vote integrity, and TensorFlow-powered face matching for stronger voter authentication.</p>
+    <div>
+      <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Become a voter</a>
+      <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Access portal</a>
+    </div>
+  </div>
+</header>
+
+<section class="features">
+  <h2>Why organizations choose SecureVote</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>Face verification</h3>
+      <p>Live capture is compared to enrolled samples using deep embeddings so only verified individuals can cast ballots.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Admin control</h3>
+      <p>Full election lifecycle: ballots, candidates, monitoring, fraud signals, audit trails, and exportable reports.</p>
+    </div>
+    <div class="feature-card">
+      <h3>One vote per election</h3>
+      <p>Duplicate attempts are blocked and logged; results can be published when your governance rules allow.</p>
+    </div>
+    <div class="feature-card">
+      <h3>Transparency</h3>
+      <p>Activity logs, login history, and verification outcomes support post-election review and compliance.</p>
+    </div>
+  </div>
+</section>
+
+<section class="features" style="padding-top:0;">
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>For administrators</h3>
+      <p>Approve registrations, manage face enrollment, configure elections, monitor live turnout, and download CSV reports.</p>
+    </div>
+    <div class="feature-card">
+      <h3>For voters</h3>
+      <p>Register, maintain your profile, complete face enrollment, vote during the window, and view published results.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="landing-footer">
+  SecureVote · Demonstration system · TensorFlow face matching · Flask & SQLite
+</footer>
+{% endblock %}

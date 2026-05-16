@@ -1,0 +1,159 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Dashboard{% endblock %}
+{% block voter_content %}
+<div class="voter-page-head">
+  <h1>Dashboard</h1>
+  <p class="voter-lead">Overview of your account, notifications, and elections. Complete face enrollment before voting day so verification runs smoothly.</p>
+</div>
+
+<section class="voter-welcome-banner" aria-labelledby="welcome-heading">
+  <h2 id="welcome-heading">Hello, {{ prof.full_name }}</h2>
+  <p>Your voter ID is <strong style="opacity:1;">{{ prof.voter_id }}</strong>. Use this portal to review elections, verify your identity when casting a ballot, and view published results.</p>
+</section>
+
+<div class="voter-kpi-row">
+  <div class="voter-kpi">
+    <div class="voter-kpi-label">Account status</div>
+    <div class="voter-kpi-value">{% if current_user.is_approved %}Active{% else %}Pending{% endif %}</div>
+    <div class="voter-kpi-meta">{% if current_user.is_approved %}Approved by administrator{% else %}Awaiting approval{% endif %}</div>
+  </div>
+  <div class="voter-kpi">
+    <div class="voter-kpi-label">Face enrollment</div>
+    <div class="voter-kpi-value" style="font-size:1.05rem;text-transform:capitalize;">{{ prof.face_enrollment_status|replace('_', ' ') }}</div>
+    <div class="voter-kpi-meta">{{ face_sample_count }} sample(s) on file{% if prof.face_reupload_requested %} · Re-upload requested{% endif %}</div>
+  </div>
+  <div class="voter-kpi">
+    <div class="voter-kpi-label">Elections voted</div>
+    <div class="voter-kpi-value">{{ my_votes|length }}</div>
+    <div class="voter-kpi-meta">Total ballots you have submitted</div>
+  </div>
+  <div class="voter-kpi">
+    <div class="voter-kpi-label">Notifications</div>
+    <div class="voter-kpi-value">{{ unread_notif_count }}</div>
+    <div class="voter-kpi-meta">Unread message(s)</div>
+  </div>
+</div>
+
+<div class="voter-quick-actions" style="margin-bottom:1.5rem;">
+  <a class="voter-qa voter-qa-primary" href="{{ url_for('voter.elections') }}">Browse elections</a>
+  <a class="voter-qa" href="{{ url_for('voter.face_enroll') }}">Manage face data</a>
+  <a class="voter-qa" href="{{ url_for('voter.results_list') }}">View results</a>
+  <a class="voter-qa" href="{{ url_for('voter.profile') }}">Edit profile</a>
+</div>
+
+<div class="voter-panel">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Voting readiness</h3>
+      <p class="voter-panel-desc">Before you can cast a ballot, your administrator must approve your account, and you must complete face enrollment with at least one clear photo.</p>
+    </div>
+  </div>
+  <ul class="voter-checklist">
+    <li>
+      <span class="voter-check-icon {{ 'ok' if current_user.is_approved else 'warn' }}">{% if current_user.is_approved %}✓{% else %}!{% endif %}</span>
+      <div>
+        <strong>Account approved</strong>
+        <div style="font-size:0.88rem;color:var(--color-muted);margin-top:0.2rem;">{% if current_user.is_approved %}You may sign in and access ballots when elections are open.{% else %}Registration is pending review.{% endif %}</div>
+      </div>
+    </li>
+    <li>
+      <span class="voter-check-icon {{ 'ok' if face_ready else 'warn' }}">{% if face_ready %}✓{% else %}!{% endif %}</span>
+      <div>
+        <strong>Face enrollment complete</strong>
+        <div style="font-size:0.88rem;color:var(--color-muted);margin-top:0.2rem;">
+          {% if face_ready %}
+            Status: <em>complete</em> — you can use live verification when voting.
+          {% else %}
+            Upload photos under <a href="{{ url_for('voter.face_enroll') }}">Face enrollment</a> and wait for administrator confirmation.
+          {% endif %}
+        </div>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<div class="voter-panel">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Notifications</h3>
+      <p class="voter-panel-desc">Messages from your election office about approvals, elections, and vote confirmations.</p>
+    </div>
+  </div>
+  {% if notifications %}
+    {% for n in notifications %}
+    <div class="voter-notif-item">
+      <div class="voter-notif-body">
+        <strong>{{ n.title }}</strong>
+        {{ n.body or '' }}
+        <div class="voter-notif-meta">{{ n.created_at.strftime('%d %b %Y, %H:%M') }} UTC · {{ n.category or 'notice' }}</div>
+      </div>
+      <form action="{{ url_for('voter.notification_read', nid=n.id) }}" method="post">
+        <button type="submit" class="btn-sm btn-muted">Dismiss</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="voter-empty">
+      <strong>No notifications</strong>
+      When administrators send alerts or your vote is recorded, they will appear here.
+    </div>
+  {% endif %}
+</div>
+
+<div class="voter-section-title">Open for voting now</div>
+{% if elections %}
+  {% for e in elections %}
+  <div class="voter-election-card">
+    <div>
+      <h4>{{ e.title }}</h4>
+      {% set desc = e.description or '' %}
+      <p class="voter-ec-meta">Closes {{ e.end_at.strftime('%d %b %Y %H:%M') }}{% if desc %} · {{ desc[:120] }}{% if desc|length > 120 %}…{% endif %}{% endif %}</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+      {% if e.id in my_votes %}
+      <span class="voter-pill voter-pill-success">Ballot submitted</span>
+      <a href="{{ url_for('voter.election_detail', eid=e.id) }}">View details</a>
+      {% else %}
+      <span class="voter-pill voter-pill-info">Voting open</span>
+      <a class="btn btn-primary" href="{{ url_for('voter.election_detail', eid=e.id) }}">Open election</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="voter-panel">
+    <div class="voter-empty" style="padding:1.25rem;">
+      <strong>No elections open right now</strong>
+      When an election enters its voting window and the ballot is published, it will be listed here.
+    </div>
+  </div>
+{% endif %}
+
+<div class="voter-section-title" style="margin-top:1.75rem;">Upcoming elections</div>
+<div class="voter-panel">
+  {% if upcoming %}
+  <ul style="margin:0;padding-left:1.2rem;line-height:1.8;">
+    {% for e in upcoming %}
+    <li><strong>{{ e.title }}</strong> — voting begins {{ e.start_at.strftime('%d %b %Y %H:%M') }} (local server time)</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="voter-lead" style="margin:0;font-size:0.95rem;">No scheduled elections at this time.</p>
+  {% endif %}
+</div>
+
+<div class="voter-section-title" style="margin-top:1.75rem;">Past / closed elections</div>
+<div class="voter-panel">
+  {% if completed %}
+  <ul style="margin:0;padding-left:1.2rem;line-height:1.8;">
+    {% for e in completed %}
+    <li><a href="{{ url_for('voter.election_detail', eid=e.id) }}">{{ e.title }}</a>
+      {% if e.id in my_votes %}<span class="voter-pill voter-pill-muted" style="margin-left:0.35rem;">You voted</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="voter-lead" style="margin:0;font-size:0.95rem;">No completed elections yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Vote — {{ election.title }}{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.election_detail', eid=election.id) }}">← {{ election.title }}</a></nav>
+
+<div class="voter-page-head">
+  <h1>Secure ballot</h1>
+  <p class="voter-lead">{{ election.title }} · {{ election.description or 'Follow the steps below. You can only submit once.' }}</p>
+</div>
+
+<div class="voter-steps">
+  <div class="voter-step is-current">1 · Verify identity</div>
+  <div class="voter-step">2 · Choose candidate</div>
+  <div class="voter-step">3 · Submit</div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start;" class="voter-vote-layout">
+  <div>
+    <div class="voter-panel">
+      <h3 style="margin:0 0 0.75rem;font-size:1.05rem;color:var(--color-primary);">Step 1 — Live face capture</h3>
+      <p style="margin:0 0 1rem;font-size:0.9rem;color:var(--color-muted);">Allow camera access when prompted. Position your face in the frame, then tap <strong>Capture &amp; verify</strong>. A match score above <strong>{{ face_threshold }}</strong> is required (server-side threshold).</p>
+      <div class="video-box">
+        <video id="video" autoplay playsinline></video>
+      </div>
+      <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+      <button type="button" class="btn btn-primary" id="btnCapture">Capture &amp; verify</button>
+      <p id="verifyStatus" style="margin-top:0.75rem;font-size:0.9rem;min-height:1.4em;"></p>
+    </div>
+
+    <form method="post" id="voteForm">
+      <input type="hidden" name="face_verified" id="faceVerified" value="0">
+      <input type="hidden" name="verification_score" id="verificationScore" value="0">
+
+      <div class="voter-section-title" style="margin-top:1.5rem;">Step 2 — Select your choice</div>
+      {% for c in candidates %}
+      <label class="voter-ballot-option">
+        <input type="radio" name="candidate_id" value="{{ c.id }}" required>
+        <span class="voter-bo-text">
+          {% if c.photo_path %}
+          <img src="{{ url_for('static', filename=c.photo_path) }}" alt="" style="height:48px;vertical-align:middle;"> 
+          {% endif %}
+          <strong>{{ c.name }}</strong>
+          <span>{% if c.symbol %}Symbol: {{ c.symbol }}{% endif %}{% if c.party_or_department %} · {{ c.party_or_department }}{% endif %}</span>
+        </span>
+      </label>
+      {% endfor %}
+
+      <div class="voter-section-title" style="margin-top:1.25rem;">Step 3 — Submit</div>
+      <p style="font-size:0.88rem;color:var(--color-muted);margin:0 0 0.75rem;">Submission is final and cannot be undone.</p>
+      <button type="submit" class="btn btn-primary" id="submitVote" disabled style="padding:0.75rem 1.5rem;font-size:1rem;">Submit vote</button>
+    </form>
+  </div>
+  <aside>
+    <div class="voter-aside">
+      <h4>Security</h4>
+      Your session is authenticated. Verification uses your enrolled face images. Suspicious attempts may be logged for review.
+    </div>
+    <div class="voter-aside" style="margin-top:1rem;border-left-color:var(--color-accent);">
+      <h4>Ballot rules</h4>
+      {% if election.single_candidate_choice %}
+      Select exactly one candidate. {% else %}Follow the instructions for your ballot type.{% endif %}
+      One vote per person per election.
+    </div>
+  </aside>
+</div>
+
+<style>
+@media (max-width: 900px) {
+  .voter-vote-layout { grid-template-columns: 1fr !important; }
+}
+</style>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const btn = document.getElementById('btnCapture');
+  const statusEl = document.getElementById('verifyStatus');
+  const faceVerified = document.getElementById('faceVerified');
+  const verificationScore = document.getElementById('verificationScore');
+  const submitVote = document.getElementById('submitVote');
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+    .then(stream => { video.srcObject = stream; })
+    .catch(() => { statusEl.textContent = 'Camera access denied or unavailable.'; });
+
+  btn.addEventListener('click', () => {
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    statusEl.textContent = 'Verifying…';
+    fetch('{{ url_for("voter.verify_face", eid=election.id) }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image: dataUrl })
+    }).then(r => r.json()).then(data => {
+      if (data.ok) {
+        statusEl.textContent = 'Verified — match score ' + data.score + '. You may submit your ballot.';
+        faceVerified.value = '1';
+        verificationScore.value = String(data.score);
+        submitVote.disabled = false;
+      } else {
+        statusEl.textContent = 'Verification did not pass: ' + (data.message || 'no match') + '. Try again with better lighting.';
+        faceVerified.value = '0';
+        submitVote.disabled = true;
+      }
+    }).catch(() => {
+      statusEl.textContent = 'Network error during verification.';
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Register — SecureVote{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width:560px;">
+    <p style="margin:0 0 0.35rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--color-muted);font-weight:700;">New voter registration</p>
+    <h1>Create your account</h1>
+    <p class="sub">Provide accurate information. Your email and voter ID must be unique. Passwords must match and be at least six characters. An administrator must approve your account before you can sign in. Uploading a face photo during registration speeds up identity verification later.</p>
+
+    <form method="post" enctype="multipart/form-data">
+      <p style="margin:1.25rem 0 0.5rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-primary);font-weight:700;">Login credentials</p>
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input class="form-control" id="username" name="username" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input class="form-control" id="email" type="email" name="email" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input class="form-control" id="password" type="password" name="password" required minlength="6" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label for="password2">Confirm password</label>
+        <input class="form-control" id="password2" type="password" name="password2" required minlength="6" autocomplete="new-password">
+      </div>
+
+      <p style="margin:1.25rem 0 0.5rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-primary);font-weight:700;">Voter identity</p>
+      <div class="form-group">
+        <label for="voter_id">Voter ID</label>
+        <input class="form-control" id="voter_id" name="voter_id" required placeholder="As issued by your organization">
+      </div>
+      <div class="form-group">
+        <label for="full_name">Full legal name</label>
+        <input class="form-control" id="full_name" name="full_name" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input class="form-control" id="phone" name="phone" autocomplete="tel">
+      </div>
+      <div class="form-group">
+        <label for="gender">Gender</label>
+        <input class="form-control" id="gender" name="gender" placeholder="Optional">
+      </div>
+      <div class="form-group">
+        <label for="date_of_birth">Date of birth</label>
+        <input class="form-control" id="date_of_birth" type="date" name="date_of_birth">
+      </div>
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea class="form-control" id="address" name="address" rows="2" placeholder="Street, city, region"></textarea>
+      </div>
+
+      <p style="margin:1.25rem 0 0.5rem;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-primary);font-weight:700;">Face enrollment (recommended)</p>
+      <div class="form-group">
+        <label for="face_image">Face image</label>
+        <input class="form-control" id="face_image" type="file" name="face_image" accept="image/*">
+        <small style="display:block;margin-top:0.35rem;color:var(--color-muted);font-size:0.82rem;">Clear, front-facing photo. You can add more images later from the voter portal.</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem;">Submit registration</button>
+    </form>
+    <p style="margin-top:1.25rem;font-size:0.9rem;"><a href="{{ url_for('auth.login') }}">Already have an account? Sign in</a> · <a href="{{ url_for('main.index') }}">Home</a></p>
+  </div>
+</div>
+{% endblock %}

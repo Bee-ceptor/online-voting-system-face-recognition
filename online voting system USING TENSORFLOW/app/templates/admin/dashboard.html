@@ -1,0 +1,71 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Dashboard{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Operations dashboard</h1>
+<p class="admin-page-lead">Snapshot of voter registrations, elections, ballots cast, and tasks that need attention. Use the sidebar for full CRUD on each module.</p>
+
+<div class="admin-kpi-grid">
+  <div class="admin-kpi">
+    <div class="v">{{ total_voters }}</div>
+    <div class="l">Registered voters</div>
+    <div class="s"><a href="{{ url_for('admin.voters') }}">Manage voters →</a></div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ total_elections }}</div>
+    <div class="l">Elections</div>
+    <div class="s"><a href="{{ url_for('admin.elections') }}">Election CRUD →</a></div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ total_votes }}</div>
+    <div class="l">Votes cast (all)</div>
+    <div class="s"><a href="{{ url_for('admin.votes_monitor') }}">Monitor →</a></div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ pending_faces }}</div>
+    <div class="l">Face enrollment queue</div>
+    <div class="s">Pending / needs resubmit</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ pending_approvals }}</div>
+    <div class="l">Pending approvals</div>
+    <div class="s"><a href="{{ url_for('admin.accounts') }}">Account control →</a></div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ completed_elections }}</div>
+    <div class="l">Elections ended</div>
+    <div class="s">By schedule (before now)</div>
+  </div>
+</div>
+
+<div class="admin-hub-grid">
+  <div class="admin-panel">
+    <h3>Recent audit events</h3>
+    <div class="admin-table-wrap">
+      <table>
+        <thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for a in recent_audit %}
+          <tr>
+            <td>{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ a.action }}</td>
+            <td>{{ a.details or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">No audit entries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-panel">
+    <h3>Quick links</h3>
+    <div style="display:flex;flex-direction:column;gap:0.45rem;">
+      <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.voter_add') }}">Add voter</a>
+      <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.election_new') }}">New election</a>
+      <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.notifications') }}">Broadcast notification</a>
+      <a class="admin-btn admin-btn-secondary" href="{{ url_for('admin.report_participation') }}">Export participation CSV</a>
+      <a class="admin-btn admin-btn-secondary" href="{{ url_for('admin.backup') }}">Download DB backup</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

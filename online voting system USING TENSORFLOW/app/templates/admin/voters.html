@@ -1,0 +1,56 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Voters{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Voter registry</h1>
+<p class="admin-page-lead">Create, read, update, and delete voter accounts. Search by voter ID, name, email, or phone. Use <strong>View</strong> for a full profile and vote history, <strong>Edit</strong> for field-level updates.</p>
+
+<form method="get" class="admin-panel" style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;">
+  <div class="form-group" style="flex:1;min-width:200px;margin:0;">
+    <label>Search</label>
+    <input class="form-control" name="q" value="{{ q }}" placeholder="Voter ID, name, email, phone">
+  </div>
+  <button type="submit" class="admin-btn admin-btn-primary">Search</button>
+  <a class="admin-btn admin-btn-secondary" href="{{ url_for('admin.voter_add') }}">+ Add voter</a>
+</form>
+
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Voter ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Face</th>
+        <th style="min-width:200px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      {% set p = u.profile %}
+      <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ p.voter_id }}</td>
+        <td>{{ p.full_name }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ p.phone or '—' }}</td>
+        <td>
+          {% if u.is_approved %}<span class="admin-pill admin-pill-success">Approved</span>{% else %}<span class="admin-pill admin-pill-warn">Pending</span>{% endif %}
+          {% if not u.is_active %}<span class="admin-pill admin-pill-muted">Inactive</span>{% endif %}
+          {% if u.is_blocked %}<span class="admin-pill admin-pill-danger">Blocked</span>{% endif %}
+        </td>
+        <td style="text-transform:capitalize;font-size:0.8rem;">{{ p.face_enrollment_status|replace('_',' ') }}</td>
+        <td>
+          <div class="admin-actions">
+            <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.voter_detail', uid=u.id) }}">View</a>
+            <a class="admin-btn admin-btn-secondary admin-btn-sm" href="{{ url_for('admin.voter_edit', uid=u.id) }}">Edit</a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

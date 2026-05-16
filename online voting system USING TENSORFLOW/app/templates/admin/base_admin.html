@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{% block admin_title %}Admin{% endblock %} — SecureVote{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+{% set ep = request.endpoint %}
+{% set elections_ns = ep in ['admin.elections', 'admin.election_new', 'admin.election_edit', 'admin.election_detail', 'admin.ballot_config', 'admin.candidates', 'admin.candidate_new', 'admin.candidate_edit', 'admin.results', 'admin.results_publish'] %}
+{% set voters_ns = ep in ['admin.voters', 'admin.voter_add', 'admin.voter_edit', 'admin.voter_detail'] %}
+{% set faces_ns = ep in ['admin.faces', 'admin.face_detail'] %}
+{% block body %}
+<div class="admin-app">
+  <header class="admin-topbar">
+    <div>
+      <div class="admin-topbar-title">SecureVote</div>
+      <div style="font-weight:700;font-size:0.95rem;">Administration console</div>
+    </div>
+    <div class="admin-topbar-actions">
+      <span style="opacity:0.85;">{{ current_user.username }}</span>
+      <a href="{{ url_for('auth.change_password') }}">Password</a>
+      <a href="{{ url_for('auth.logout') }}">Sign out</a>
+    </div>
+  </header>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="brand">Control panel</div>
+      <nav aria-label="Admin navigation">
+        <div class="nav-section">Overview</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'is-active' if ep == 'admin.dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('admin.profile') }}" class="{{ 'is-active' if ep == 'admin.profile' else '' }}">My profile</a>
+
+        <div class="nav-section">People &amp; identity</div>
+        <a href="{{ url_for('admin.voters') }}" class="{{ 'is-active' if voters_ns else '' }}">Voters (CRUD)</a>
+        <a href="{{ url_for('admin.faces') }}" class="{{ 'is-active' if faces_ns else '' }}">Face data</a>
+        <a href="{{ url_for('admin.accounts') }}" class="{{ 'is-active' if ep == 'admin.accounts' else '' }}">Account approval</a>
+
+        <div class="nav-section">Elections &amp; ballots</div>
+        <a href="{{ url_for('admin.elections') }}" class="{{ 'is-active' if elections_ns else '' }}">Elections (CRUD)</a>
+
+        <div class="nav-section">Monitoring</div>
+        <a href="{{ url_for('admin.face_logs') }}" class="{{ 'is-active' if ep == 'admin.face_logs' else '' }}">Face verification log</a>
+        <a href="{{ url_for('admin.fraud') }}" class="{{ 'is-active' if ep == 'admin.fraud' else '' }}">Fraud &amp; signals</a>
+        <a href="{{ url_for('admin.invalid_votes') }}" class="{{ 'is-active' if ep == 'admin.invalid_votes' else '' }}">Invalid vote attempts</a>
+        <a href="{{ url_for('admin.votes_monitor') }}" class="{{ 'is-active' if ep == 'admin.votes_monitor' else '' }}">Cast votes</a>
+        <a href="{{ url_for('admin.login_history') }}" class="{{ 'is-active' if ep == 'admin.login_history' else '' }}">Login history</a>
+        <a href="{{ url_for('admin.audit') }}" class="{{ 'is-active' if ep == 'admin.audit' else '' }}">Audit log</a>
+
+        <div class="nav-section">Reports &amp; comms</div>
+        <a href="{{ url_for('admin.reports') }}" class="{{ 'is-active' if ep == 'admin.reports' else '' }}">Reports &amp; CSV</a>
+        <a href="{{ url_for('admin.notifications') }}" class="{{ 'is-active' if ep == 'admin.notifications' else '' }}">Broadcast notices</a>
+        <a href="{{ url_for('admin.backup') }}" class="{{ 'is-active' if ep == 'admin.backup' else '' }}">Database backup</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      {% block admin_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Invalid vote attempts{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Invalid vote attempts</h1>
+<p class="admin-page-lead">Server-side rejections (e.g. face not verified, duplicate prevention). Use for monitoring; records are append-only unless you extend the schema.</p>
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr><th>Time (UTC)</th><th>User ID</th><th>Election ID</th><th>Reason</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ r.user_id or '—' }}</td>
+        <td>{{ r.election_id or '—' }}</td>
+        <td>{{ r.reason or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">No records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

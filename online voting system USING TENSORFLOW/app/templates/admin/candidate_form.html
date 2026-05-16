@@ -1,0 +1,38 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{{ 'Edit' if candidate else 'New' }} candidate{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ url_for('admin.elections') }}">Elections</a> /
+  <a href="{{ url_for('admin.election_detail', eid=election.id) }}">{{ election.title }}</a> /
+  <a href="{{ url_for('admin.candidates', eid=election.id) }}">Candidates</a> /
+  {{ 'Edit' if candidate else 'New' }}
+</nav>
+<h1 class="admin-page-title">{{ 'Edit candidate' if candidate else 'Add candidate' }}</h1>
+<p class="admin-page-lead">Optional photo is stored under <code>uploads/candidates/</code>. Replace image by uploading a new file on edit.</p>
+
+<div class="admin-panel" style="max-width:520px;">
+  <form method="post" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Name *</label>
+      <input class="form-control" name="name" required value="{{ candidate.name if candidate else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Symbol</label>
+      <input class="form-control" name="symbol" value="{{ candidate.symbol if candidate else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Department / party</label>
+      <input class="form-control" name="party_or_department" value="{{ candidate.party_or_department if candidate else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Photo</label>
+      <input class="form-control" type="file" name="photo" accept="image/*">
+      {% if candidate and candidate.photo_path %}
+      <p style="margin:0.5rem 0 0;font-size:0.85rem;"><img src="{{ url_for('static', filename=candidate.photo_path) }}" alt="" style="max-height:72px;"></p>
+      {% endif %}
+    </div>
+    <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+    <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.candidates', eid=election.id) }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

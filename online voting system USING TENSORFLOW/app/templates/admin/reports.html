@@ -1,0 +1,19 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Reports{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Reports &amp; CSV export</h1>
+<p class="admin-page-lead">Download machine-readable extracts. Election-specific files are available from each <a href="{{ url_for('admin.elections') }}">election hub</a> (results page).</p>
+
+<div class="admin-panel">
+  <h3>Global exports</h3>
+  <ul style="line-height:2;margin:0;padding-left:1.2rem;">
+    <li><a href="{{ url_for('admin.report_participation') }}">Voter participation (CSV)</a></li>
+    <li><a href="{{ url_for('admin.report_verification_failures') }}">Face verification failures (CSV)</a></li>
+  </ul>
+</div>
+
+<div class="admin-panel">
+  <h3>Per-election CSV</h3>
+  <p class="admin-page-lead" style="margin:0;">Open an election → <strong>Results</strong> → download link, or use URL pattern <code>/admin/reports/election-&lt;id&gt;.csv</code>.</p>
+</div>
+{% endblock %}

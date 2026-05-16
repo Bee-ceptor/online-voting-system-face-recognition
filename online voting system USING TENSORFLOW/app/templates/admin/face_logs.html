@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Face verification log{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Face verification attempts</h1>
+<p class="admin-page-lead">All server-side comparisons at vote time. Mark suspicious for follow-up; reviewed clears the queue for that row.</p>
+<div class="admin-table-wrap">
+  <table>
+    <thead><tr><th>Time</th><th>User</th><th>Election</th><th>OK</th><th>Score</th><th>Suspicious</th><th>Review</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ l.user_id }}</td>
+        <td>{{ l.election_id or '—' }}</td>
+        <td>{{ 'Yes' if l.success else 'No' }}</td>
+        <td>{{ '%.4f'|format(l.similarity_score) if l.similarity_score is not none else '—' }}</td>
+        <td>{{ 'Yes' if l.suspicious else 'No' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.face_log_review', log_id=l.id) }}" style="display:flex;gap:0.35rem;align-items:center;">
+            <label style="font-size:0.8rem;"><input type="checkbox" name="suspicious" {{ 'checked' if l.suspicious else '' }}> Flag</label>
+            <button type="submit" class="admin-btn admin-btn-secondary admin-btn-sm">Save</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

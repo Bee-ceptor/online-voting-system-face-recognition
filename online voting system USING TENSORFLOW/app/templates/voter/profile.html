@@ -1,0 +1,103 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Profile and account{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.dashboard') }}">Dashboard</a> / Profile</nav>
+<div class="voter-page-head">
+  <h1>Profile &amp; account</h1>
+  <p class="voter-lead">View your registered voter information and keep contact details up to date. Some fields are fixed at registration; others you can change anytime before voting.</p>
+</div>
+
+<div class="voter-profile-split">
+  <div class="voter-panel">
+    <div class="voter-panel-header">
+      <div>
+        <h3>Identity &amp; registration</h3>
+        <p class="voter-panel-desc">Official record used to match your account and face verification.</p>
+      </div>
+    </div>
+    <div class="voter-dl-grid">
+      <div class="voter-dl-item">
+        <label>Voter ID</label>
+        <div class="voter-dl-val">{{ prof.voter_id }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Full name</label>
+        <div class="voter-dl-val">{{ prof.full_name }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Username</label>
+        <div class="voter-dl-val">{{ current_user.username }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Gender</label>
+        <div class="voter-dl-val">{{ prof.gender or '—' }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Date of birth</label>
+        <div class="voter-dl-val">{% if prof.date_of_birth %}{{ prof.date_of_birth.strftime('%d %b %Y') }}{% else %}—{% endif %}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Account status</label>
+        <div class="voter-dl-val">
+          {% if current_user.is_approved %}<span class="voter-pill voter-pill-success">Approved</span>{% else %}<span class="voter-pill voter-pill-warn">Pending</span>{% endif %}
+          {% if not current_user.is_active %}<span class="voter-pill voter-pill-muted">Inactive</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="voter-panel">
+    <div class="voter-panel-header">
+      <div>
+        <h3>Face enrollment</h3>
+        <p class="voter-panel-desc">Required for identity check at ballot submission.</p>
+      </div>
+    </div>
+    <div class="voter-dl-grid">
+      <div class="voter-dl-item">
+        <label>Enrollment status</label>
+        <div class="voter-dl-val" style="text-transform:capitalize;">{{ prof.face_enrollment_status|replace('_', ' ') }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Administrator note</label>
+        <div class="voter-dl-val">{% if prof.face_reupload_requested %}New samples requested — go to Face enrollment.{% else %}—{% endif %}</div>
+      </div>
+    </div>
+    <p style="margin:1rem 0 0;font-size:0.88rem;">
+      <a href="{{ url_for('voter.face_enroll') }}">Manage face images →</a>
+    </p>
+  </div>
+</div>
+
+<div class="voter-panel">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Contact &amp; address</h3>
+      <p class="voter-panel-desc">You may update these fields as needed. Email must remain unique in the system.</p>
+    </div>
+  </div>
+  <form method="post">
+    <div class="form-group">
+      <label for="email">Email address</label>
+      <input class="form-control" id="email" name="email" type="email" value="{{ current_user.email }}" required autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label for="phone">Phone number</label>
+      <input class="form-control" id="phone" name="phone" value="{{ prof.phone or '' }}" autocomplete="tel" placeholder="Include country code if applicable">
+    </div>
+    <div class="form-group">
+      <label for="address">Residential address</label>
+      <textarea class="form-control" id="address" name="address" rows="3" placeholder="Street, city, postal code">{{ prof.address or '' }}</textarea>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+      <button type="submit" class="btn btn-primary">Save changes</button>
+      <a href="{{ url_for('auth.change_password') }}">Change password</a>
+    </div>
+  </form>
+</div>
+
+<div class="voter-aside">
+  <h4>Privacy &amp; security</h4>
+  Passwords are stored using a one-way hash. Face images are used only for verification against your live capture. Sign out when using a shared computer.
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "voter/base_voter.html" %}
+{% block voter_title %}Face enrollment{% endblock %}
+{% block voter_content %}
+<nav class="voter-breadcrumb"><a href="{{ url_for('voter.dashboard') }}">Dashboard</a> / Face enrollment</nav>
+<div class="voter-page-head">
+  <h1>Face enrollment</h1>
+  <p class="voter-lead">Upload clear, front-facing photos of yourself. The system compares a live snapshot from your camera when you vote with these images using machine learning. Poor lighting or obscured faces may cause verification to fail.</p>
+</div>
+
+{% if prof.face_reupload_requested %}
+<div class="alert alert-warning">
+  <strong>Action required.</strong> Your administrator has asked for new face samples. Please upload one or more replacement images below.
+</div>
+{% endif %}
+
+<div class="voter-profile-split">
+  <div class="voter-panel">
+    <div class="voter-panel-header">
+      <div>
+        <h3>Current status</h3>
+        <p class="voter-panel-desc">Enrollment must be marked complete by an administrator after they review your samples.</p>
+      </div>
+    </div>
+    <div class="voter-dl-grid">
+      <div class="voter-dl-item">
+        <label>Status</label>
+        <div class="voter-dl-val" style="text-transform:capitalize;">{{ prof.face_enrollment_status|replace('_', ' ') }}</div>
+      </div>
+      <div class="voter-dl-item">
+        <label>Samples uploaded</label>
+        <div class="voter-dl-val">{{ images|length }} file(s)</div>
+      </div>
+    </div>
+  </div>
+  <div class="voter-aside">
+    <h4>Photo guidelines</h4>
+    Use neutral lighting, look straight at the camera, remove hats or sunglasses unless normally worn for medical reasons, and avoid heavy filters. You may add several angles if allowed by your organization.
+  </div>
+</div>
+
+<div class="voter-panel">
+  <div class="voter-panel-header">
+    <div>
+      <h3>Upload new images</h3>
+      <p class="voter-panel-desc">JPEG or PNG recommended. Maximum file size is set by the server (typically several megabytes per file).</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    <div class="voter-dropzone">
+      <strong>Select files</strong>
+      <p style="margin:0.35rem 0 0;font-size:0.88rem;color:var(--color-muted);">Hold Ctrl (Windows) or Cmd (Mac) to select multiple files.</p>
+      <input class="form-control" type="file" name="face_images" accept="image/*" multiple>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload &amp; save</button>
+  </form>
+</div>
+
+<div class="voter-section-title">Your samples</div>
+{% if images %}
+<div class="voter-gallery">
+  {% for img in images %}
+  <figure>
+    <img src="{{ url_for('static', filename=img.file_path) }}" alt="Face sample {{ loop.index }}">
+    <figcaption>Uploaded {{ img.uploaded_at.strftime('%d %b %Y') }}</figcaption>
+  </figure>
+  {% endfor %}
+</div>
+{% else %}
+<div class="voter-panel">
+  <div class="voter-empty">
+    <strong>No images yet</strong>
+    Upload at least one clear photo to complete enrollment.
+  </div>
+</div>
+{% endif %}
+
+<div class="voter-aside" style="margin-top:1.5rem;">
+  <h4>How verification works</h4>
+  When you vote, a frame from your webcam is sent securely to the server and compared to these stored images using a TensorFlow model. No match means your vote cannot be submitted until verification succeeds.
+</div>
+{% endblock %}

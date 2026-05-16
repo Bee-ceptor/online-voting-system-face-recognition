@@ -1,0 +1,37 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Face — {{ user.profile.full_name }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb"><a href="{{ url_for('admin.faces') }}">Face data</a> / {{ user.profile.full_name }}</nav>
+<h1 class="admin-page-title">{{ user.profile.full_name }}</h1>
+<p class="admin-page-lead">Delete unclear images (CRUD delete on samples). Re-request upload or mark complete when satisfied. <a href="{{ url_for('admin.voter_detail', uid=user.id) }}">Voter record →</a></p>
+
+<p>
+  <span class="admin-pill admin-pill-info">Status: {{ user.profile.face_enrollment_status }}</span>
+  {% if user.profile.face_reupload_requested %}<span class="admin-pill admin-pill-warn">Re-upload requested</span>{% endif %}
+</p>
+
+<div class="admin-panel">
+  <h3>Samples on file</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:1rem;">
+    {% for img in images %}
+    <div style="border:1px solid #e2e6ec;border-radius:10px;padding:0.5rem;text-align:center;">
+      <img src="{{ url_for('static', filename=img.file_path) }}" alt="" style="max-width:160px;border-radius:8px;">
+      <form action="{{ url_for('admin.face_delete', image_id=img.id) }}" method="post" style="margin-top:0.5rem;" onsubmit="return confirm('Delete this image?');">
+        <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">Delete image</button>
+      </form>
+    </div>
+    {% else %}
+    <p>No images.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="admin-actions">
+  <form action="{{ url_for('admin.face_rerequest', user_id=user.id) }}" method="post" onsubmit="return confirm('Notify voter to re-upload?');">
+    <button type="submit" class="admin-btn admin-btn-secondary">Request re-upload</button>
+  </form>
+  <form action="{{ url_for('admin.face_complete', user_id=user.id) }}" method="post" style="margin-left:0.5rem;">
+    <button type="submit" class="admin-btn admin-btn-primary">Mark enrollment complete</button>
+  </form>
+</div>
+{% endblock %}

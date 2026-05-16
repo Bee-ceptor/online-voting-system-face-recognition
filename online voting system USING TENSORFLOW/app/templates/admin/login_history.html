@@ -1,0 +1,22 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Login history{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Login history</h1>
+<p class="admin-page-lead">Successful and failed sign-in attempts with IP (read). Use for incident response.</p>
+<div class="admin-table-wrap">
+  <table>
+    <thead><tr><th>Time</th><th>User ID</th><th>Username tried</th><th>OK</th><th>IP</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td>{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ l.user_id or '—' }}</td>
+        <td>{{ l.username_attempt or '—' }}</td>
+        <td>{{ 'Yes' if l.success else 'No' }}</td>
+        <td>{{ l.ip_address or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

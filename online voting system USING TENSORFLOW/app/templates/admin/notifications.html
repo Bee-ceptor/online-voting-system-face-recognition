@@ -1,0 +1,35 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Broadcast notifications{% endblock %}
+{% block admin_content %}
+<h1 class="admin-page-title">Broadcast in-app notices</h1>
+<p class="admin-page-lead">Creates Notification rows for each target voter (create operation). No email gateway — voters see messages in their portal.</p>
+
+<div class="admin-panel" style="max-width:560px;">
+  <form method="post">
+    <div class="form-group">
+      <label>Title *</label>
+      <input class="form-control" name="title" required placeholder="Election opens in 1 hour">
+    </div>
+    <div class="form-group">
+      <label>Body</label>
+      <textarea class="form-control" name="body" rows="4"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Audience</label>
+      <select class="form-control" name="scope" id="scope">
+        <option value="all">All voters</option>
+        <option value="one">Single voter</option>
+      </select>
+    </div>
+    <div class="form-group" id="userPick">
+      <label>Voter account</label>
+      <select class="form-control" name="user_id">
+        {% for u in voters %}
+        <option value="{{ u.id }}">{{ u.username }} — {{ u.email }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="admin-btn admin-btn-primary">Send notifications</button>
+  </form>
+</div>
+{% endblock %}

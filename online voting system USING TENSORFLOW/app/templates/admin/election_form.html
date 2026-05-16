@@ -1,0 +1,60 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{{ 'Edit election' if election else 'New election' }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb">
+  <a href="{{ url_for('admin.elections') }}">Elections</a> /
+  {% if election %}<a href="{{ url_for('admin.election_detail', eid=election.id) }}">{{ election.title }}</a> / Edit{% else %}New{% endif %}
+</nav>
+<h1 class="admin-page-title">{{ 'Edit election' if election else 'Create election' }}</h1>
+<p class="admin-page-lead">{% if election %}Metadata can be restricted after voting starts (title/dates locked). Flags for active/single-choice always apply.{% else %}Define schedule and description first; you will manage candidates and ballot from the election hub after creation.{% endif %}</p>
+
+<div class="admin-panel" style="max-width:560px;">
+  <form method="post">
+    <div class="form-group">
+      <label>Title *</label>
+      <input class="form-control" name="title" required value="{{ election.title if election else '' }}">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="form-control" name="description" rows="4">{{ election.description if election else '' }}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Start (local)</label>
+      <input class="form-control" type="datetime-local" name="start_at" required
+        value="{{ election.start_at.strftime('%Y-%m-%dT%H:%M') if election else '' }}"
+        {% if election and election.start_at <= now %}readonly{% endif %}>
+    </div>
+    <div class="form-group">
+      <label>End (local)</label>
+      <input class="form-control" type="datetime-local" name="end_at" required
+        value="{{ election.end_at.strftime('%Y-%m-%dT%H:%M') if election else '' }}"
+        {% if election and election.start_at <= now %}readonly{% endif %}>
+    </div>
+    <div class="form-group">
+      <label><input type="checkbox" name="single_candidate_choice" {{ 'checked' if not election or election.single_candidate_choice else '' }}> Single choice ballot</label>
+    </div>
+    {% if election %}
+    <div class="form-group">
+      <label><input type="checkbox" name="is_active" {{ 'checked' if election.is_active else '' }}> Election active (scheduling)</label>
+    </div>
+    {% endif %}
+    <button type="submit" class="admin-btn admin-btn-primary">Save</button>
+    {% if election %}
+    <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.election_detail', eid=election.id) }}">Cancel</a>
+    {% else %}
+    <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.elections') }}">Cancel</a>
+    {% endif %}
+  </form>
+  {% if election %}
+  <hr>
+  <div class="admin-actions">
+    <form action="{{ url_for('admin.election_close', eid=election.id) }}" method="post" onsubmit="return confirm('Close election?');">
+      <button type="submit" class="admin-btn admin-btn-secondary admin-btn-sm">Close</button>
+    </form>
+    <form action="{{ url_for('admin.election_delete', eid=election.id) }}" method="post" onsubmit="return confirm('Delete? No votes only.');" style="margin-left:0.5rem;">
+      <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">Delete election</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Voter {{ prof.voter_id }}{% endblock %}
+{% block admin_content %}
+<nav class="admin-breadcrumb"><a href="{{ url_for('admin.voters') }}">Voters</a> / {{ prof.full_name }}</nav>
+<div class="admin-header-row">
+  <div>
+    <h1 class="admin-page-title">{{ prof.full_name }}</h1>
+    <p class="admin-page-lead">Read-only summary and quick actions. Use <strong>Edit</strong> for full CRUD on profile fields; use <strong>Face data</strong> for image management.</p>
+  </div>
+  <div class="admin-quick-links">
+    <a class="admin-btn admin-btn-primary admin-btn-sm" href="{{ url_for('admin.voter_edit', uid=user.id) }}">Edit voter</a>
+    <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.face_detail', user_id=user.id) }}">Face data</a>
+  </div>
+</div>
+
+<div class="admin-kpi-grid">
+  <div class="admin-kpi">
+    <div class="v">{{ prof.voter_id }}</div>
+    <div class="l">Voter ID</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v" style="font-size:1rem;">{% if user.is_approved %}Approved{% else %}Pending{% endif %}</div>
+    <div class="l">Approval</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v" style="font-size:1rem;text-transform:capitalize;">{{ prof.face_enrollment_status|replace('_',' ') }}</div>
+    <div class="l">Face enrollment</div>
+  </div>
+  <div class="admin-kpi">
+    <div class="v">{{ face_count }}</div>
+    <div class="l">Face images</div>
+  </div>
+</div>
+
+<div class="admin-hub-grid">
+  <div class="admin-panel">
+    <h3>Registration details</h3>
+    <dl class="admin-dl">
+      <dt>Username</dt><dd>{{ user.username }}</dd>
+      <dt>Email</dt><dd>{{ user.email }}</dd>
+      <dt>Phone</dt><dd>{{ prof.phone or '—' }}</dd>
+      <dt>Gender</dt><dd>{{ prof.gender or '—' }}</dd>
+      <dt>Date of birth</dt><dd>{% if prof.date_of_birth %}{{ prof.date_of_birth.strftime('%Y-%m-%d') }}{% else %}—{% endif %}</dd>
+      <dt>Address</dt><dd>{{ prof.address or '—' }}</dd>
+      <dt>Account flags</dt>
+      <dd>
+        {% if user.is_active %}<span class="admin-pill admin-pill-success">Active</span>{% else %}<span class="admin-pill admin-pill-muted">Inactive</span>{% endif %}
+        {% if user.is_blocked %}<span class="admin-pill admin-pill-danger">Blocked</span>{% endif %}
+        {% if user.locked_until %}<span class="admin-pill admin-pill-warn">Locked until {{ user.locked_until }}</span>{% endif %}
+      </dd>
+    </dl>
+  </div>
+
+  <div class="admin-panel">
+    <h3>Account actions (CRUD)</h3>
+    <div style="display:flex;flex-direction:column;gap:0.5rem;">
+      <a class="admin-btn admin-btn-outline" href="{{ url_for('admin.voter_edit', uid=user.id) }}">Update record</a>
+      {% if user.is_blocked %}
+      <form action="{{ url_for('admin.voter_unblock', uid=user.id) }}" method="post" onsubmit="return confirm('Unblock this voter?');">
+        <button type="submit" class="admin-btn admin-btn-secondary" style="width:100%;">Unblock account</button>
+      </form>
+      {% else %}
+      <form action="{{ url_for('admin.voter_block', uid=user.id) }}" method="post" onsubmit="return confirm('Block this voter?');">
+        <button type="submit" class="admin-btn admin-btn-danger" style="width:100%;">Block account</button>
+      </form>
+      {% endif %}
+      <form action="{{ url_for('admin.voter_reset_password', uid=user.id) }}" method="post" onsubmit="return confirm('Generate new password and notify user?');">
+        <input type="hidden" name="new_password" value="">
+        <button type="submit" class="admin-btn admin-btn-secondary" style="width:100%;">Reset password (email in-app)</button>
+      </form>
+      <form action="{{ url_for('admin.voter_delete', uid=user.id) }}" method="post" onsubmit="return confirm('Permanently delete this voter and related data?');">
+        <button type="submit" class="admin-btn admin-btn-danger" style="width:100%;">Delete voter</button>
+      </form>
+    </div>
+    <p class="admin-crud-hint">Blocking mirrors account control; deletion removes the user row and cascades profile, faces, and votes per database rules.</p>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <h3>Vote history (read)</h3>
+  {% if votes %}
+  <div class="admin-table-wrap">
+    <table>
+      <thead><tr><th>Time (UTC)</th><th>Election ID</th><th>Candidate</th><th>Verified</th><th>Score</th></tr></thead>
+      <tbody>
+        {% for v in votes %}
+        <tr>
+          <td>{{ v.cast_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ v.election_id }}</td>
+          <td>{% if v.candidate %}{{ v.candidate.name }}{% else %}{{ v.candidate_id }}{% endif %}</td>
+          <td>{{ 'Yes' if v.face_verified else 'No' }}</td>
+          <td>{{ '%.4f'|format(v.verification_score) if v.verification_score is not none else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="admin-page-lead" style="margin:0;">No votes recorded for this user.</p>
+  {% endif %}
+</div>
+{% endblock %}

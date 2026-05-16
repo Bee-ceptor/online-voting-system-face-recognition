@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Elections{% endblock %}
+{% block admin_content %}
+<div class="admin-header-row">
+  <div>
+    <h1 class="admin-page-title">Elections</h1>
+    <p class="admin-page-lead">Each election has its own <strong>detail hub</strong> for candidates, ballot, results, and lifecycle (close / delete). Create a new election, then open it to manage CRUD.</p>
+  </div>
+  <a class="admin-btn admin-btn-primary" href="{{ url_for('admin.election_new') }}">+ New election</a>
+</div>
+
+<div class="admin-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Start</th>
+        <th>End</th>
+        <th>State</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in elections %}
+      <tr>
+        <td><strong><a href="{{ url_for('admin.election_detail', eid=e.id) }}">{{ e.title }}</a></strong></td>
+        <td>{{ e.start_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ e.end_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>
+          {% if e.is_closed %}<span class="admin-pill admin-pill-muted">Closed</span>
+          {% elif e.start_at <= now <= e.end_at and e.is_active %}<span class="admin-pill admin-pill-success">Active</span>
+          {% elif e.start_at > now %}<span class="admin-pill admin-pill-warn">Upcoming</span>
+          {% else %}<span class="admin-pill admin-pill-muted">Ended</span>{% endif %}
+        </td>
+        <td>
+          <a class="admin-btn admin-btn-outline admin-btn-sm" href="{{ url_for('admin.election_detail', eid=e.id) }}">Open hub</a>
+          <a class="admin-btn admin-btn-secondary admin-btn-sm" href="{{ url_for('admin.election_edit', eid=e.id) }}">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
